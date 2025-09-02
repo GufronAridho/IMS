@@ -1,0 +1,166 @@
+﻿@{
+    Layout = null;
+}
+@model IMS.Models.LoginInput
+
+<!DOCTYPE html>
+<html lang="en">
+<!-- [Head] start -->
+
+<head>
+    <title>Login page</title>
+    <!-- [Meta] -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+    <meta name="author" content="CodedThemes">
+
+    <!-- [Favicon] icon -->
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/x-icon"> <!-- [Google Font] Family -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" id="main-font-link">
+    <!-- [Tabler Icons] https://tablericons.com -->
+    <link rel="stylesheet" href="../assets/fonts/tabler-icons.min.css">
+    <!-- [Feather Icons] https://feathericons.com -->
+    <link rel="stylesheet" href="../assets/fonts/feather.css">
+    <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+    <link rel="stylesheet" href="../assets/fonts/fontawesome.css">
+    <!-- [Material Icons] https://fonts.google.com/icons -->
+    <link rel="stylesheet" href="../assets/fonts/material.css">
+    <!-- [Template CSS Files] -->
+    <link rel="stylesheet" href="../assets/css/style.css" id="main-style-link">
+    <link rel="stylesheet" href="../assets/css/style-preset.css">
+
+</head>
+<!-- [Head] end -->
+<!-- [Body] Start -->
+
+<body>
+    <!-- [ Pre-loader ] start -->
+    <div class="loader-bg">
+        <div class="loader-track">
+            <div class="loader-fill"></div>
+        </div>
+    </div>
+    <!-- [ Pre-loader ] End -->
+
+    <div class="auth-main">
+        <div class="auth-wrapper v3">
+            <div class="auth-form">
+                <div class="auth-header">
+                    <a href="#"><img src="../assets/images/logo-dark.svg" alt="img"></a>
+                </div>
+                <div class="card my-5">
+                    <div class="card-body">
+                        <form id="loginForm">
+                            <div class="d-flex justify-content-between align-items-end mb-4">
+                                <h3 class="mb-0"><b>Login</b></h3>
+                                <a asp-action="Register" asp-controller="Auth" class="link-primary">Don't have an account?</a>
+                            </div>
+
+                            <!-- Validation summary for general errors -->
+                            @* <div asp-validation-summary="All" class="text-danger mb-3"></div> *@
+
+                            <div class="form-group mb-3">
+                                <label class="form-label"></label>
+                                <input class="form-control" id="username" name="username" placeholder="Username" />
+                                @* <span asp-validation-for="Username" class="text-danger"></span> *@
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Password" />
+                                @* <span asp-validation-for="Password" class="text-danger"></span> *@
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary">Login</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="auth-footer row">
+                    <!-- <div class=""> -->
+                    <div class="col my-1">
+                        <p class="m-0">Copyright © <a href="#">Codedthemes</a></p>
+                    </div>
+                    <div class="col-auto my-1">
+                        <ul class="list-inline footer-link mb-0">
+                            <li class="list-inline-item"><a href="#">Home</a></li>
+                            <li class="list-inline-item"><a href="#">Privacy Policy</a></li>
+                            <li class="list-inline-item"><a href="#">Contact us</a></li>
+                        </ul>
+                    </div>
+                    <!-- </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- [ Main Content ] end -->
+    <!-- Required Js -->
+    <script src="../assets/js/plugins/popper.min.js"></script>
+    <script src="../assets/js/plugins/simplebar.min.js"></script>
+    <script src="../assets/js/plugins/bootstrap.min.js"></script>
+    <script src="../assets/js/fonts/custom-font.js"></script>
+    <script src="../assets/js/pcoded.js"></script>
+    <script src="../assets/js/plugins/feather.min.js"></script>
+
+    <script>layout_change('light');</script>
+    <script>change_box_container('false');</script>
+    <script>layout_rtl_change('false');</script>
+    <script>preset_change("preset-1");</script>
+    <script>font_change("Public-Sans");</script>
+
+</body>
+<!-- [Body] end -->
+</html>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('DOM fully loaded, script running'); // confirm script loaded
+
+            const loginForm = document.getElementById('loginForm');
+            if (!loginForm) {
+                console.error('Login form not found!');
+                return;
+            }
+
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                console.log('Login form submitted'); // confirm submit is captured
+
+                const formData = new FormData(this);
+                const payload = Object.fromEntries(formData.entries());
+                console.log('Payload:', payload); // log the data being sent
+
+                try {
+                    const res = await fetch('/api/Login/LoginAttempt', {  // ensure this matches your controller route
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await res.json();
+                    console.log('Response from server:', data); // log server response
+
+                    if (data.success) {
+                        Swal.fire('Success', data.message, 'success').then(() => {
+                            // window.location.href = '/Home/Index';
+                        });
+                    } else {
+                        Swal.fire('Error', data.message || (data.errors ? data.errors.join('\n') : ''), 'error');
+                    }
+                } catch (err) {
+                    console.error('Fetch error:', err);
+                    Swal.fire('Error', 'An unexpected error occurred.', 'error');
+                }
+            });
+        });
+
+
+    </script>
+}
